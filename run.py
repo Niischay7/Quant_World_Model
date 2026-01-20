@@ -74,7 +74,7 @@ pnls = []
 for t in range(100, len(states) - 1):
     state = states[t]
 
-    action, scores = planner.choose_action(state, position)
+    action, scores = planner.choose_action(state, position, risk_lambda=0.5)
 
     realized_return = next_states[t][0]
 
