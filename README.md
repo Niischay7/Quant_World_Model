@@ -56,9 +56,9 @@ This separation allows:
 
 ### **V2 – Linear World Model**
 - Learns linear dynamics:
-  ```
-  s_{t+1} = A s_t
-  ```
+
+$$s_{t+1} = A s_t$$
+
 - MPC plans over imagined trajectories
 - Introduces transaction costs
 
@@ -67,9 +67,9 @@ This separation allows:
 ### **V3 – MPC with Global Dynamics**
 - Single global linear world model
 - MPC objective:
-  ```
-  Expected Return − λ · Risk
-  ```
+
+$$\text{Expected Return} - \lambda \cdot \text{Risk}$$
+
 - Risk modeled using volatility
 - Performs reasonably but is brittle under regime shifts
 
@@ -79,23 +79,25 @@ This separation allows:
 
 This is the **final and most important version**.
 
-#### 🔹 Latent Regimes
+#### Latent Regimes
 - Markets are non-stationary
 - A rolling window encoder infers **soft latent regimes**
 - Dynamics become regime-conditioned:
-  ```
-  s_{t+1} = Σ_k z_k A_k
-  ```
+
+$$s_{t+1} = \sum_{k=1}^{K} z_k A_k s_t$$
+
+where $z_k$ are soft regime weights and $A_k$ are regime-specific dynamics matrices.
+
 This allows the model to adapt its predictions based on the inferred market regime.
 
-#### 🔹 CVaR Risk-Aware MPC
+#### CVaR Risk-Aware MPC
 Instead of volatility, we penalize **tail risk** using CVaR:
 
 - CVaR focuses on **worst-case losses**
 - MPC objective becomes:
-  ```
-  Expected Return − λ · CVaR_α − Transaction Cost
-  ```
+
+$$\text{Expected Return} - \lambda \cdot \text{CVaR}_\alpha - \text{Transaction Cost}$$
+
 This makes planning explicitly **downside-risk aware**.
 
 ---
@@ -140,7 +142,7 @@ We evaluate strategies using:
 
 ---
 
-##  Running Experiments (CLI)
+## Running Experiments (CLI)
 
 All experiments are run via YAML configuration files.
 
@@ -193,4 +195,3 @@ Including:
 
 This project emphasizes correct modeling, interpretability, and robustness, rather than short-term profitability.  
 It serves as a strong foundation for further research in model-based RL for finance.
-
