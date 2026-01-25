@@ -1,145 +1,195 @@
-## Project Overview — Quant World Model (V1 → V3)
+# 🧠 Quant World Models for Risk-Aware Trading
 
-This project is an experimental journey into **model-based trading**, inspired by ideas from **reinforcement learning, control theory, and quantitative finance**.
-
-Instead of directly predicting buy/sell signals, the core idea is:
-
-> **Learn a simple model of market dynamics → imagine futures → plan actions using MPC → evaluate like a quant.**
-
-The project is structured as **incremental versions (V1, V2, V3)**, where each version fixes a real limitation of the previous one.
+This project explores **model-based reinforcement learning ideas applied to quantitative trading**, with a focus on **world models, regime awareness, and tail-risk control**.  
+We progressively evolve from a simple linear dynamics model to a **regime-conditioned, CVaR-aware MPC trading agent**, and study how each design choice affects robustness, drawdown, and stability.
 
 ---
 
-## V1 — Deterministic MPC (Baseline)
+## 📌 Core Idea
 
-**What it does**
-- Learns a **linear world model** of market dynamics using least squares  
-- Predicts the *next state* from the current state  
-- Uses **Model Predictive Control (MPC)** to choose actions  
-- Plans over a **single imagined future**
+> Instead of directly learning a trading policy, we learn a **predictive world model of market dynamics** and use **Model Predictive Control (MPC)** to plan actions by simulating future trajectories.
 
-**State used**
-- Recent returns  
-- Rolling volatility  
-
-**Limitations**
-- Assumes the future is deterministic  
-- Overconfident in a single predicted trajectory  
-- Fragile to noise and regime changes  
-
-**Takeaway**
-> V1 works as a baseline but is overly optimistic — real markets don’t follow one clean future.
+This separation allows:
+- interpretability of dynamics
+- explicit risk control
+- adaptation to non-stationary markets
 
 ---
 
-## V2 — Risk-Aware MPC
+## 🏗️ Project Structure
 
-**What changed**
-- Added a **risk penalty** (volatility) to the MPC objective  
-- MPC now optimizes: reward − λ × risk
-
-
-**What improved**
-- Less aggressive trading  
-- Transaction costs matter  
-- Reduced overtrading  
-- Slightly more realistic behavior  
-
-**What’s still missing**
-- Risk is still evaluated on **one imagined future**  
-- Uncertainty is not modeled explicitly  
-
-**Takeaway**
-> V2 is more cautious than V1, but still trusts a single forecast too much.
-
----
-
-## V3 — Stochastic MPC (Monte Carlo Rollouts)
-
-**This is the major upgrade.**
-
-**What changed**
-- Wrapped the deterministic world model with **stochastic noise**  
-- Generated **multiple plausible futures** from the same state  
-- Evaluated each action across **many Monte Carlo rollouts**  
-- Selected actions based on **expected performance under uncertainty**
-
-**In simple words**
-> Instead of asking *“Is this action good for one future?”*  
-> V3 asks *“Is this action good on average across many possible futures?”*
-
-**Why this matters**
-- Markets are uncertain and branching (like chess)  
-- Good strategies survive bad scenarios, not just good ones  
-- This reduces tail risk and drawdowns  
+```
+.
+├── run.py                      # Main experiment runner (CLI-based)
+├── planning/
+│   └── mpc.py                  # MPC planner with CVaR risk
+├── models/
+│   ├── world_models.py         # V3: single linear world model
+│   ├── world_models_v4.py      # V4: regime-conditioned model
+│   └── regime_encoder.py       # Latent regime inference
+├── features/
+│   └── features.py             # Feature computation
+├── evaluation/
+│   ├── metric.py               # Sharpe, drawdown, turnover
+│   └── plots.py                # PnL & position plots
+├── configs/
+│   ├── v1.yaml
+│   ├── v2.yaml
+│   ├── v3.yaml
+│   └── v4.yaml                 # Final config (regimes + CVaR)
+├── data/
+│   └── prices.csv
+└── results/
+    └── figures/
+```
 
 ---
 
-## Results Summary (V2 vs V3)
+## 🚀 Model Evolution
 
-| Version | Final PnL | Sharpe | Volatility | Max Drawdown | Turnover |
-|-------|----------|--------|------------|--------------|----------|
-| V2 (Risk-Aware) | -0.003 | ~0 | 0.065 | -0.75 | 1.23 |
-| V3 (Stochastic) | **+0.020** | **> 0** | **0.056** | **-0.56** | **1.01** |
-
-**Interpretation**
-- V3 trades less  
-- Drawdowns are significantly lower  
-- Risk-adjusted performance improves  
-- Behavior is slower, calmer, and more realistic  
-
-> Boring trading is good trading.
+### **V1 – Naive Baseline**
+- Simple features
+- No explicit dynamics modeling
+- Used as a sanity baseline
 
 ---
 
-## Plots
-
-### V2 — Risk-Aware MPC
-![V2 PnL](results/figures/V2_default_pnl.png)
-![V2 Positions](results/figures/V2_default_positions.png)
-
----
-
-### V3 — Stochastic MPC (Monte Carlo)
-![V3 PnL](results/figures/V3_stochastic_pnl.png)
-![V3 Positions](results/figures/V3_stochastic_positions.png)
-
-You can clearly see:
-- Reduced volatility  
-- Fewer position flips  
-- Smoother equity curve in V3  
+### **V2 – Linear World Model**
+- Learns linear dynamics:
+  ```
+  s_{t+1} = A s_t
+  ```
+- MPC plans over imagined trajectories
+- Introduces transaction costs
 
 ---
 
-## Project Structure 
-
-- run.py → Core experiment engine
-- runs/ → V1 / V2 / V3 experiment entry points
-- models/ → Deterministic & stochastic world models
-- planning/ → MPC and stochastic MPC planners
-- evaluation/ → Metrics & plotting
-- configs/ → YAML configs for reproducibility
-- results/figures/ → Saved plots
-
+### **V3 – MPC with Global Dynamics**
+- Single global linear world model
+- MPC objective:
+  ```
+  Expected Return − λ · Risk
+  ```
+- Risk modeled using volatility
+- Performs reasonably but is brittle under regime shifts
 
 ---
 
-## Key Learnings So Far
+### **V4 – Latent Regimes + CVaR (Final Model)**
 
-- Point predictions are fragile — planning under uncertainty matters  
-- Risk penalties help, but **distributional thinking helps more**  
-- Monte Carlo rollouts are a powerful and flexible tool  
-- Good trading systems prioritize **survival over excitement**
+This is the **final and most important version**.
+
+#### 🔹 Latent Regimes
+- Markets are non-stationary
+- A rolling window encoder infers **soft latent regimes**
+- Dynamics become regime-conditioned:
+  ```
+  s_{t+1} = Σ_k z_k A_k
+  ```
+This allows the model to adapt its predictions based on the inferred market regime.
+
+#### 🔹 CVaR Risk-Aware MPC
+Instead of volatility, we penalize **tail risk** using CVaR:
+
+- CVaR focuses on **worst-case losses**
+- MPC objective becomes:
+  ```
+  Expected Return − λ · CVaR_α − Transaction Cost
+  ```
+This makes planning explicitly **downside-risk aware**.
 
 ---
 
-## What’s Next
+## 🧪 Model Predictive Control (MPC)
 
-Possible future extensions:
-- Hyperparameter sweeps (risk, noise, horizon)  
-- Options pricing (Monte Carlo + Black–Scholes)  
-- Non-linear world models  
-- Streamlit dashboard  
-- Logging & experiment comparison tables  
+At every timestep:
+1. The world model imagines future trajectories
+2. MPC evaluates actions (short / flat / long)
+3. Only the **first action** is executed
+4. The process repeats (receding horizon control)
 
+This avoids future leakage and mirrors real control systems.
 
+---
+
+## 📊 Evaluation Metrics
+
+We evaluate strategies using:
+
+- **Final PnL** – overall profitability
+- **Sharpe Ratio** – risk-adjusted return
+- **Volatility** – return variability
+- **Max Drawdown** – worst peak-to-trough loss
+- **Turnover** – trading frequency
+
+---
+
+## 🔍 Key Results
+
+- **V3 vs V4 (without CVaR):**
+  - Similar returns
+  - V4 shows smoother behavior and slightly improved drawdown
+
+- **V3 vs V4 (with CVaR):**
+  - V3 becomes overly conservative
+  - V4 maintains better performance
+  - CVaR clearly separates robust models from brittle ones
+
+> **Key insight:**  
+> CVaR exposes weaknesses in models without regime awareness, while regime-conditioned models remain effective under tail-risk constraints.
+
+---
+
+## ▶️ Running Experiments (CLI)
+
+All experiments are run via YAML configuration files.
+
+### Example:
+```bash
+python run.py --config configs/v4.yaml
+```
+
+### Available configs:
+- `v1.yaml` – baseline
+- `v2.yaml` – linear world model
+- `v3.yaml` – MPC with global dynamics
+- `v4.yaml` – latent regimes + CVaR (final)
+
+---
+
+## 📁 Output
+
+Results are saved to:
+```bash
+results/figures/
+```
+
+Including:
+- cumulative PnL plots
+- position plots
+- latent regime visualizations (V4)
+
+---
+
+## 🧠 Key Takeaways
+
+- World models provide a powerful abstraction for trading
+- Regime conditioning improves robustness under non-stationarity
+- CVaR is crucial for realistic risk-aware planning
+- Architecture matters more than raw alpha at early stages
+
+---
+
+## 🔮 Future Work
+
+- Train regime encoder end-to-end
+- Discrete regime modeling (HMM / Gumbel-softmax)
+- Nonlinear world models
+- Portfolio-level extension
+
+---
+
+## 📌 Final Note
+
+This project emphasizes correct modeling, interpretability, and robustness, rather than short-term profitability.  
+It serves as a strong foundation for further research in model-based RL for finance.
