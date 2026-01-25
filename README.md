@@ -96,7 +96,7 @@ The project is structured as **incremental versions (V1, V2, V3)**, where each v
 
 ### V2 — Risk-Aware MPC
 ![V2 PnL](results/figures/V2_default_pnl.png)
-![V2 Positions](results/figures/V2_default_default_positions.png)
+![V2 Positions](results/figures/V2_default_positions.png)
 
 ---
 
@@ -141,4 +141,5 @@ Possible future extensions:
 - Non-linear world models  
 - Streamlit dashboard  
 - Logging & experiment comparison tables  
+
 
