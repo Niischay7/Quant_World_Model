@@ -19,7 +19,7 @@ from evaluation.plots import (
     plot_positions
 )
 
-def run_experiment(config, name="Experiment"):
+def run_experiment(config, name="Experiment",planner_factory=None):
     print(f"\n=== Running {name} ===")
 
     # ----------------------------
@@ -71,11 +71,15 @@ def run_experiment(config, name="Experiment"):
     # ----------------------------
     # MPC Planner
     # ----------------------------
-    planner = MPCPlanner(
-        wm,
-        horizon=config["horizon"],
-        cost=config["transaction_cost"]
-    )
+    if planner_factory is None:
+        planner = MPCPlanner(
+            wm,
+            horizon=config["horizon"],
+            cost=config["transaction_cost"]
+        )
+    else:
+        planner = planner_factory(wm)
+
 
     # ----------------------------
     # Backtest loop

@@ -1,0 +1,10 @@
+name: V3 Stochastic MPC
+
+start_index: 100
+horizon: 10
+transaction_cost: 0.0005
+
+# Risk & uncertainty
+risk_lambda: 1.0
+num_rollouts: 50
+noise_scale: 0.5
