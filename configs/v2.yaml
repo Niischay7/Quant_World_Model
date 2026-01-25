@@ -6,3 +6,5 @@ transaction_cost: 0.0005
 
 # Risk-aware planning
 risk_lambda: 0.5
+world_model:
+  type: linear

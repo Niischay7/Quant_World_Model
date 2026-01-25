@@ -6,3 +6,5 @@ transaction_cost: 0.0005
 
 # V1 has NO risk penalty
 risk_lambda: 0.0
+world_model:
+  type: linear

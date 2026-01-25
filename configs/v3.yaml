@@ -8,3 +8,5 @@ transaction_cost: 0.0005
 risk_lambda: 1.0
 num_rollouts: 50
 noise_scale: 0.5
+world_model:
+  type: linear

@@ -1,0 +1,31 @@
+experiment:
+  name: V4_latent_regimes_CVaR
+
+data:
+  path: data/prices.csv
+  start_index: 100
+
+features:
+  type: returns_volatility
+
+world_model:
+  type: linear_regime
+  state_dim: 4
+  window: 10
+  num_regimes: 3
+
+mpc:
+  horizon: 10
+  transaction_cost: 0.0005
+
+risk:
+  type: cvar
+  alpha: 0.2
+  lambda: 0.5
+
+evaluation:
+  metrics:
+    - sharpe
+    - volatility
+    - max_drawdown
+    - turnover
