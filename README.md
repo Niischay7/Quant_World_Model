@@ -1,11 +1,11 @@
-# 🧠 Quant World Models for Risk-Aware Trading
+# Quant World Models for Risk-Aware Trading
 
 This project explores **model-based reinforcement learning ideas applied to quantitative trading**, with a focus on **world models, regime awareness, and tail-risk control**.  
 We progressively evolve from a simple linear dynamics model to a **regime-conditioned, CVaR-aware MPC trading agent**, and study how each design choice affects robustness, drawdown, and stability.
 
 ---
 
-## 📌 Core Idea
+## Core Idea
 
 > Instead of directly learning a trading policy, we learn a **predictive world model of market dynamics** and use **Model Predictive Control (MPC)** to plan actions by simulating future trajectories.
 
@@ -16,7 +16,7 @@ This separation allows:
 
 ---
 
-## 🏗️ Project Structure
+## Project Structure
 
 ```
 .
@@ -45,7 +45,7 @@ This separation allows:
 
 ---
 
-## 🚀 Model Evolution
+## Model Evolution
 
 ### **V1 – Naive Baseline**
 - Simple features
@@ -100,7 +100,7 @@ This makes planning explicitly **downside-risk aware**.
 
 ---
 
-## 🧪 Model Predictive Control (MPC)
+## Model Predictive Control (MPC)
 
 At every timestep:
 1. The world model imagines future trajectories
@@ -112,7 +112,7 @@ This avoids future leakage and mirrors real control systems.
 
 ---
 
-## 📊 Evaluation Metrics
+## Evaluation Metrics
 
 We evaluate strategies using:
 
@@ -124,7 +124,7 @@ We evaluate strategies using:
 
 ---
 
-## 🔍 Key Results
+## Key Results
 
 - **V3 vs V4 (without CVaR):**
   - Similar returns
@@ -140,7 +140,7 @@ We evaluate strategies using:
 
 ---
 
-## ▶️ Running Experiments (CLI)
+##  Running Experiments (CLI)
 
 All experiments are run via YAML configuration files.
 
@@ -157,7 +157,7 @@ python run.py --config configs/v4.yaml
 
 ---
 
-## 📁 Output
+## Output
 
 Results are saved to:
 ```bash
@@ -171,7 +171,7 @@ Including:
 
 ---
 
-## 🧠 Key Takeaways
+## Key Takeaways
 
 - World models provide a powerful abstraction for trading
 - Regime conditioning improves robustness under non-stationarity
@@ -180,7 +180,7 @@ Including:
 
 ---
 
-## 🔮 Future Work
+## Future Work
 
 - Train regime encoder end-to-end
 - Discrete regime modeling (HMM / Gumbel-softmax)
@@ -189,7 +189,8 @@ Including:
 
 ---
 
-## 📌 Final Note
+## Final Note
 
 This project emphasizes correct modeling, interpretability, and robustness, rather than short-term profitability.  
 It serves as a strong foundation for further research in model-based RL for finance.
+
